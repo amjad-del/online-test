@@ -354,10 +354,13 @@
       "Marks",
       "Total Marks",
       "Completion Time",
-      "Completion Time (Seconds)"
+      "Completion Time (Seconds)",
+      "Attended Date"
     ];
     const lines = [headers.map(escapeCsvCell).join(",")];
     rankedRecords.forEach((r, idx) => {
+      const d = r.submittedAt ? new Date(r.submittedAt) : null;
+      const dateStr = d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString() : "";
       lines.push(
         [
           idx + 1,
@@ -366,7 +369,8 @@
           r.score,
           r.totalQuestions,
           formatDuration(r.completionTimeSec),
-          r.completionTimeSec
+          r.completionTimeSec,
+          dateStr
         ]
           .map(escapeCsvCell)
           .join(",")

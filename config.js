@@ -12,7 +12,6 @@ window.CRAFT_TECH_CONFIG = {
   TIME_PER_QUESTION_SEC: 30,
   TOTAL_QUESTIONS: 50,
   MARKS_PER_QUESTION: 1,
-  // Optional: Paste your Google Apps Script Web App URL here before deploying
-  // Example: "https://script.google.com/macros/s/AKfycb.../exec"
-  COLLECTOR_WEBHOOK_URL: ""
+  // Google Apps Script Web App URL for live result collection
+  COLLECTOR_WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbyyKl4j77ZZ_oGZkC4Dzm-rrOHSgeWusIesNduEEx1jdhH8uq9t-dmLKIStqb-0kRhPng/exec"
 };

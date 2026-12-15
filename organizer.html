@@ -97,7 +97,9 @@
               <span id="participantsSubnote" style="font-size:0.83rem; color:var(--text-muted);">Sorted by highest marks and shortest completion time</span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
-              <input id="searchInput" type="search" class="field-input" style="width:210px; padding:0.55rem 0.8rem; font-size:0.86rem;" placeholder="Search name or email..." />
+              <input id="dateFilterInput" type="date" class="field-input" style="width:auto; padding:0.52rem 0.75rem; font-size:0.86rem;" aria-label="Filter by date" title="Filter participants by attendance date" />
+              <button id="clearDateBtn" type="button" class="btn btn-outline btn-sm hidden">All Dates</button>
+              <input id="searchInput" type="search" class="field-input" style="width:200px; padding:0.55rem 0.8rem; font-size:0.86rem;" placeholder="Search name or email..." />
               <button id="exportCsvBtn" type="button" class="btn btn-gold btn-sm">Export as CSV</button>
             </div>
           </div>

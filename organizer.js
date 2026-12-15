@@ -21,6 +21,8 @@
   const downloadQrBtn = document.getElementById("downloadQrBtn");
 
   const participantsSubnoteEl = document.getElementById("participantsSubnote");
+  const dateFilterInput = document.getElementById("dateFilterInput");
+  const clearDateBtn = document.getElementById("clearDateBtn");
   const searchInput = document.getElementById("searchInput");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
   const resultsTableBody = document.getElementById("resultsTableBody");
@@ -43,16 +45,6 @@
     let base = (deployedUrlInput.value || "").trim() || defaultStudentBaseUrl();
     if (!/^https?:\/\//i.test(base) && !/^file:\/\//i.test(base)) {
       base = "https://" + base;
-    }
-    const configuredWebhook = (CFG && CFG.COLLECTOR_WEBHOOK_URL) || "";
-    if (U.isValidWebhookUrl(configuredWebhook)) {
-      try {
-        const u = new URL(base);
-        u.searchParams.set("collect", U.toBase64Url(configuredWebhook.trim()));
-        return u.toString();
-      } catch (_) {
-        // Fallback
-      }
     }
     return base;
   }
@@ -150,8 +142,26 @@
     winnerSpotlightEl.appendChild(card);
   }
 
+  function toLocalDateKey(isoOrStr) {
+    if (!isoOrStr) return "";
+    const d = new Date(isoOrStr);
+    if (Number.isNaN(d.getTime())) return "";
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function getDateFilteredRecords() {
+    const selectedDate = (dateFilterInput.value || "").trim();
+    clearDateBtn.classList.toggle("hidden", !selectedDate);
+    if (!selectedDate) return records;
+    return records.filter((r) => toLocalDateKey(r.submittedAt) === selectedDate);
+  }
+
   function renderAll() {
-    const ranked = U.rankSubmissions(records);
+    const dateScoped = getDateFilteredRecords();
+    const ranked = U.rankSubmissions(dateScoped);
     renderWinnerCard(ranked);
 
     summaryTotalEl.textContent = String(ranked.length);
@@ -291,10 +301,17 @@
     a.remove();
   });
 
+  dateFilterInput.addEventListener("change", renderAll);
+
+  clearDateBtn.addEventListener("click", () => {
+    dateFilterInput.value = "";
+    renderAll();
+  });
+
   searchInput.addEventListener("input", renderAll);
 
   exportCsvBtn.addEventListener("click", () => {
-    const ranked = U.rankSubmissions(records);
+    const ranked = U.rankSubmissions(getDateFilteredRecords());
     if (ranked.length === 0) return;
     const csv = U.recordsToCsv(ranked);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -308,6 +325,17 @@
     URL.revokeObjectURL(url);
   });
 
+  async function refreshFromCollector() {
+    const configuredWebhook = (CFG && CFG.COLLECTOR_WEBHOOK_URL) || "";
+    if (!U.isValidWebhookUrl(configuredWebhook)) return;
+    try {
+      const remoteRows = await U.fetchResultsFromWebhook(configuredWebhook.trim());
+      persistRecords(remoteRows);
+    } catch (_) {
+      // Keep local records if offline
+    }
+  }
+
   async function boot() {
     deployedUrlInput.value = defaultStudentBaseUrl();
     updateQrPanel();
@@ -315,12 +343,8 @@
 
     const configuredWebhook = (CFG && CFG.COLLECTOR_WEBHOOK_URL) || "";
     if (U.isValidWebhookUrl(configuredWebhook)) {
-      try {
-        const remoteRows = await U.fetchResultsFromWebhook(configuredWebhook.trim());
-        persistRecords(U.mergeRecords(records, remoteRows));
-      } catch (_) {
-        // Keep local records if offline
-      }
+      await refreshFromCollector();
+      setInterval(refreshFromCollector, 15000);
     } else if (participantsSubnoteEl) {
       participantsSubnoteEl.textContent =
         "Sorted by highest marks and shortest completion time (showing submissions stored in this browser)";
