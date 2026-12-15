@@ -55,11 +55,6 @@
   const statCorrect = document.getElementById("statCorrect");
   const statIncorrect = document.getElementById("statIncorrect");
   const statUnanswered = document.getElementById("statUnanswered");
-  const submissionStatusAlert = document.getElementById("submissionStatusAlert");
-  const copyResultCodeBtn = document.getElementById("copyResultCodeBtn");
-  const downloadResultJsonBtn = document.getElementById("downloadResultJsonBtn");
-  const whatsappShareBtn = document.getElementById("whatsappShareBtn");
-  const resultCodePreview = document.getElementById("resultCodePreview");
 
   let session = null;
   let timerHandle = null;
@@ -324,46 +319,19 @@
     // Attempt temporary central submission if a collector webhook URL is active
     const collectorUrl = result.collectorUrl || U.resolveCollectorUrl();
     if (U.isValidWebhookUrl(collectorUrl)) {
-      setSubmissionAlert("Submitting your score to the organizer...", "warning");
       const resp = await U.submitResultToWebhook(collectorUrl, result);
       result.syncStatus = resp.ok ? "synced" : "failed";
       session.result = result;
       saveSession();
       recordCompletedAttempt(result);
-      updateSubmissionAlert(result);
     } else {
       result.syncStatus = "local_only";
       session.result = result;
       saveSession();
       recordCompletedAttempt(result);
-      updateSubmissionAlert(result);
     }
 
     isSubmitting = false;
-  }
-
-  function setSubmissionAlert(message, kind) {
-    submissionStatusAlert.className = "alert alert--" + kind;
-    submissionStatusAlert.textContent = message;
-  }
-
-  function updateSubmissionAlert(result) {
-    if (result.syncStatus === "synced") {
-      setSubmissionAlert(
-        "Result automatically submitted to the Organizer's live sheet. You may also keep your Result Code below as confirmation.",
-        "success"
-      );
-    } else if (result.syncStatus === "failed") {
-      setSubmissionAlert(
-        "Could not reach the live sheet automatically (offline or network blocked). Your result is safely saved on this device — please copy your Result Code or download the .json file below and send it to the organizer.",
-        "warning"
-      );
-    } else {
-      setSubmissionAlert(
-        "Result saved on this device. Because no live collector sheet URL is connected, please use Copy Result Code, Share via WhatsApp, or Download Result (.json) below to send your score to the organizer.",
-        "warning"
-      );
-    }
   }
 
   function renderResultScreen(result) {
@@ -382,46 +350,6 @@
     statCorrect.textContent = String(result.correct);
     statIncorrect.textContent = String(result.incorrect);
     statUnanswered.textContent = String(result.unanswered);
-
-    updateSubmissionAlert(result);
-
-    const code = U.encodeResultCode(result);
-    resultCodePreview.value = code;
-
-    const waText =
-      "Craft Tech Quiz Result%0A" +
-      "Name: " + encodeURIComponent(result.name) + "%0A" +
-      "Email: " + encodeURIComponent(result.email) + "%0A" +
-      "Score: " + result.score + "/" + result.totalQuestions + "%0A" +
-      "Time: " + encodeURIComponent(U.formatDuration(result.completionTimeSec)) + "%0A" +
-      "Code: " + encodeURIComponent(code);
-    whatsappShareBtn.href = "https://wa.me/?text=" + waText;
-
-    copyResultCodeBtn.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(code);
-        copyResultCodeBtn.textContent = "Copied!";
-        setTimeout(() => {
-          copyResultCodeBtn.textContent = "Copy Result Code";
-        }, 2000);
-      } catch (_) {
-        resultCodePreview.select();
-        document.execCommand("copy");
-      }
-    };
-
-    downloadResultJsonBtn.onclick = () => {
-      const payload = Object.assign({}, result, { resultCode: code });
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "crafttech-result-" + result.email.replace(/[^a-z0-9]/gi, "_") + ".json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    };
   }
 
   // Event Handlers

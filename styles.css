@@ -145,6 +145,13 @@ select {
   color: var(--green-900);
   letter-spacing: -0.01em;
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  #headerModeBadge {
+    display: none;
+  }
 }
 
 .brand-subtitle {
