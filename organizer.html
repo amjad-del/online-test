@@ -72,7 +72,7 @@
               <div id="qrCodeContainer" class="qr-frame"></div>
               <div style="width:100%; text-align:left;">
                 <label for="deployedUrlInput" class="field-label" style="font-size:0.8rem;">Examination Base URL</label>
-                <input id="deployedUrlInput" type="url" class="field-input" style="padding:0.6rem 0.8rem; font-size:0.86rem; margin-top:0.25rem;" placeholder="https://onlinetestpsr.onrender.com/index.html" />
+                <input id="deployedUrlInput" type="url" class="field-input" style="padding:0.6rem 0.8rem; font-size:0.86rem; margin-top:0.25rem;" placeholder="https://online-test-50.onrender.com/index.html" />
               </div>
               <div style="width:100%; text-align:left;">
                 <label for="shareLinkOutput" class="field-label" style="font-size:0.8rem;">Student Examination Link</label>
@@ -87,30 +87,6 @@
         </section>
       </div>
 
-      <!-- LIVE SHEET SYNC (FOR COLLECTING ACROSS PHONES WITHOUT A DATABASE) -->
-      <section class="card">
-        <div class="card-accent"></div>
-        <div class="card-body">
-          <h2 class="section-heading">Live Results Collector (Google Sheet Web App)</h2>
-          <p class="section-sub">
-            Connect your temporary Google Apps Script URL so submissions from all students' phones appear here automatically.
-          </p>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-            <input id="webhookUrlInput" type="url" class="field-input" style="flex:1; min-width:240px; padding:0.68rem 0.85rem; font-size:0.88rem;" placeholder="https://script.google.com/macros/s/.../exec" />
-            <button id="saveWebhookBtn" type="button" class="btn btn-primary btn-sm">Save &amp; Sync</button>
-            <button id="fetchLiveBtn" type="button" class="btn btn-outline btn-sm">Refresh Results</button>
-            <button id="openScriptModalBtn" type="button" class="btn btn-gold btn-sm">Setup Guide</button>
-          </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-top:0.6rem;">
-            <label style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.83rem; font-weight:600; color:var(--text-secondary); cursor:pointer;">
-              <input id="autoRefreshToggle" type="checkbox" />
-              Auto-refresh every 15s
-            </label>
-            <span id="syncStatusText" style="font-size:0.82rem; color:var(--text-muted);"></span>
-          </div>
-        </div>
-      </section>
-
       <!-- PARTICIPANTS, MARKS, TIME & CSV EXPORT -->
       <section class="card">
         <div class="card-accent"></div>
@@ -118,7 +94,7 @@
           <div class="table-toolbar">
             <div>
               <h2 class="section-heading" style="margin-bottom:0.15rem;">Participants</h2>
-              <span style="font-size:0.83rem; color:var(--text-muted);">Sorted by highest marks and shortest completion time</span>
+              <span id="participantsSubnote" style="font-size:0.83rem; color:var(--text-muted);">Sorted by highest marks and shortest completion time</span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
               <input id="searchInput" type="search" class="field-input" style="width:210px; padding:0.55rem 0.8rem; font-size:0.86rem;" placeholder="Search name or email..." />
@@ -135,6 +111,7 @@
                   <th>Email Address</th>
                   <th>Marks</th>
                   <th>Completion Time</th>
+                  <th style="text-align:right;">Action</th>
                 </tr>
               </thead>
               <tbody id="resultsTableBody"></tbody>
@@ -144,27 +121,6 @@
       </section>
     </div>
   </main>
-
-  <!-- GOOGLE APPS SCRIPT SETUP MODAL -->
-  <div id="scriptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scriptModalTitle">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:0.75rem;">
-        <h3 id="scriptModalTitle" class="section-heading" style="margin:0;">2-Minute Live Google Sheet Setup</h3>
-        <button id="closeScriptModalBtn" type="button" class="btn btn-outline btn-sm">Close</button>
-      </div>
-      <ol style="margin:0 0 1rem; padding-left:1.2rem; font-size:0.88rem; color:var(--text-secondary); line-height:1.6;">
-        <li>Create a blank Google Sheet and click <strong>Extensions &rarr; Apps Script</strong>.</li>
-        <li>Paste the script below (also saved in <code>Code.gs</code>) and click <strong>Save</strong>.</li>
-        <li>Click <strong>Deploy &rarr; New deployment</strong> &rarr; Type: <strong>Web app</strong>.</li>
-        <li>Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then click <strong>Deploy</strong>.</li>
-        <li>Copy the generated <code>https://script.google.com/macros/s/.../exec</code> URL and paste it into the Live Results Collector box.</li>
-      </ol>
-      <div style="display:flex; justify-content:flex-end; margin-bottom:0.5rem;">
-        <button id="copyAppsScriptBtn" type="button" class="btn btn-primary btn-sm">Copy Apps Script Code</button>
-      </div>
-      <textarea id="appsScriptPreview" class="field-input mono" rows="12" style="font-size:0.76rem;" readonly></textarea>
-    </div>
-  </div>
 
   <footer class="page-footer">
     Craft Tech &bull; AI Powered Website Development Workshop

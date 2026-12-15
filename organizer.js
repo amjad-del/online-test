@@ -20,117 +20,12 @@
   const copyShareLinkBtn = document.getElementById("copyShareLinkBtn");
   const downloadQrBtn = document.getElementById("downloadQrBtn");
 
-  const webhookUrlInput = document.getElementById("webhookUrlInput");
-  const saveWebhookBtn = document.getElementById("saveWebhookBtn");
-  const fetchLiveBtn = document.getElementById("fetchLiveBtn");
-  const autoRefreshToggle = document.getElementById("autoRefreshToggle");
-  const syncStatusText = document.getElementById("syncStatusText");
-
+  const participantsSubnoteEl = document.getElementById("participantsSubnote");
   const searchInput = document.getElementById("searchInput");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
   const resultsTableBody = document.getElementById("resultsTableBody");
 
-  const scriptModal = document.getElementById("scriptModal");
-  const openScriptModalBtn = document.getElementById("openScriptModalBtn");
-  const closeScriptModalBtn = document.getElementById("closeScriptModalBtn");
-  const copyAppsScriptBtn = document.getElementById("copyAppsScriptBtn");
-  const appsScriptPreview = document.getElementById("appsScriptPreview");
-
-  const APPS_SCRIPT_SOURCE = `function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName("Results") || ss.getSheets()[0];
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow([
-      "Name", "Email", "Score", "TotalQuestions", "Correct",
-      "Incorrect", "Unanswered", "CompletionTimeSec", "CompletionTimeFormatted", "SubmittedAt"
-    ]);
-  }
-  return sheet;
-}
-
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    var data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-    var email = String(data.email || "").trim().toLowerCase();
-    if (!email) {
-      return ContentService.createTextOutput(JSON.stringify({ ok: false }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    var sheet = getSheet_();
-    var lastRow = sheet.getLastRow();
-    if (lastRow > 1) {
-      var emails = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
-      for (var i = 0; i < emails.length; i++) {
-        if (String(emails[i][0] || "").trim().toLowerCase() === email) {
-          return ContentService.createTextOutput(JSON.stringify({ ok: true, duplicate: true }))
-            .setMimeType(ContentService.MimeType.JSON);
-        }
-      }
-    }
-    sheet.appendRow([
-      String(data.name || "").trim(),
-      email,
-      Number(data.score || 0),
-      Number(data.totalQuestions || 50),
-      Number(data.correct || 0),
-      Number(data.incorrect || 0),
-      Number(data.unanswered || 0),
-      Number(data.completionTimeSec || 0),
-      String(data.completionTimeFormatted || ""),
-      String(data.submittedAt || new Date().toISOString())
-    ]);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function doGet(e) {
-  var sheet = getSheet_();
-  var lastRow = sheet.getLastRow();
-  if (e && e.parameter && e.parameter.action === "check") {
-    var targetEmail = String(e.parameter.email || "").trim().toLowerCase();
-    var exists = false;
-    if (targetEmail && lastRow > 1) {
-      var emails = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
-      for (var k = 0; k < emails.length; k++) {
-        if (String(emails[k][0] || "").trim().toLowerCase() === targetEmail) {
-          exists = true;
-          break;
-        }
-      }
-    }
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, exists: exists }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-  var results = [];
-  if (lastRow > 1) {
-    var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      if (!r[1]) continue;
-      results.push({
-        name: String(r[0]),
-        email: String(r[1]),
-        score: Number(r[2]),
-        totalQuestions: Number(r[3] || 50),
-        correct: Number(r[4]),
-        incorrect: Number(r[5]),
-        unanswered: Number(r[6]),
-        completionTimeSec: Number(r[7]),
-        submittedAt: String(r[9])
-      });
-    }
-  }
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, results: results }))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-
   let records = U.readJsonStorage(U.STORAGE_KEYS.ORGANIZER_RECORDS, []);
-  let autoRefreshTimer = null;
 
   function isLocalAddress(urlStr) {
     return /^file:|^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/i.test(urlStr || "");
@@ -149,11 +44,11 @@ function doGet(e) {
     if (!/^https?:\/\//i.test(base) && !/^file:\/\//i.test(base)) {
       base = "https://" + base;
     }
-    const webhook = (webhookUrlInput.value || "").trim();
-    if (U.isValidWebhookUrl(webhook)) {
+    const configuredWebhook = (CFG && CFG.COLLECTOR_WEBHOOK_URL) || "";
+    if (U.isValidWebhookUrl(configuredWebhook)) {
       try {
         const u = new URL(base);
-        u.searchParams.set("collect", U.toBase64Url(webhook));
+        u.searchParams.set("collect", U.toBase64Url(configuredWebhook.trim()));
         return u.toString();
       } catch (_) {
         // Fallback
@@ -281,7 +176,7 @@ function doGet(e) {
     if (filtered.length === 0) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
-      td.colSpan = 5;
+      td.colSpan = 6;
       td.style.textAlign = "center";
       td.style.padding = "2rem 1rem";
       td.style.color = "var(--text-muted)";
@@ -317,26 +212,45 @@ function doGet(e) {
       tdTime.className = "mono";
       tdTime.textContent = U.formatDuration(r.completionTimeSec);
 
-      tr.append(tdRank, tdName, tdEmail, tdMarks, tdTime);
+      const tdAction = document.createElement("td");
+      tdAction.style.textAlign = "right";
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-outline btn-sm";
+      delBtn.style.color = "var(--danger-600)";
+      delBtn.style.borderColor = "#e7b8b8";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => deleteParticipant(r));
+      tdAction.appendChild(delBtn);
+
+      tr.append(tdRank, tdName, tdEmail, tdMarks, tdTime, tdAction);
       resultsTableBody.appendChild(tr);
     });
   }
 
-  async function syncFromWebhook() {
-    const url = (webhookUrlInput.value || "").trim();
-    if (!U.isValidWebhookUrl(url)) {
-      syncStatusText.textContent = "Enter a valid Google Apps Script Web App URL first.";
+  function deleteParticipant(participant) {
+    if (!window.confirm("Remove " + participant.name + " (" + participant.email + ") from participants?")) {
       return;
     }
-    syncStatusText.textContent = "Syncing results...";
-    try {
-      const remoteRows = await U.fetchResultsFromWebhook(url);
-      persistRecords(U.mergeRecords(records, remoteRows));
-      syncStatusText.textContent =
-        "Synced " + remoteRows.length + " participant(s) at " + new Date().toLocaleTimeString() + ".";
-    } catch (err) {
-      syncStatusText.textContent = "Sync failed: " + (err.message || "Network error");
+    const targetEmail = U.sanitizeEmail(participant.email);
+    const next = records.filter((r) => U.sanitizeEmail(r.email) !== targetEmail);
+
+    // Also clear matching sample attempt lock in this browser if present
+    const completedMap = U.readJsonStorage(U.STORAGE_KEYS.COMPLETED_MAP, {});
+    if (completedMap[targetEmail]) {
+      delete completedMap[targetEmail];
+      U.writeJsonStorage(U.STORAGE_KEYS.COMPLETED_MAP, completedMap);
     }
+    const deviceCompleted = U.readJsonStorage(U.STORAGE_KEYS.DEVICE_COMPLETED, null);
+    if (deviceCompleted && U.sanitizeEmail(deviceCompleted.email) === targetEmail) {
+      localStorage.removeItem(U.STORAGE_KEYS.DEVICE_COMPLETED);
+    }
+    const activeSession = U.readJsonStorage(U.STORAGE_KEYS.ACTIVE_SESSION, null);
+    if (activeSession && U.sanitizeEmail(activeSession.email) === targetEmail) {
+      localStorage.removeItem(U.STORAGE_KEYS.ACTIVE_SESSION);
+    }
+
+    persistRecords(next);
   }
 
   deployedUrlInput.addEventListener("input", () => {
@@ -377,31 +291,6 @@ function doGet(e) {
     a.remove();
   });
 
-  saveWebhookBtn.addEventListener("click", () => {
-    const url = webhookUrlInput.value.trim();
-    if (url && !U.isValidWebhookUrl(url)) {
-      syncStatusText.textContent = "Invalid URL. Must start with https:// or http://.";
-      return;
-    }
-    localStorage.setItem(U.STORAGE_KEYS.ORGANIZER_WEBHOOK, url);
-    updateQrPanel();
-    if (url) syncFromWebhook();
-    else syncStatusText.textContent = "Live collector URL cleared.";
-  });
-
-  fetchLiveBtn.addEventListener("click", syncFromWebhook);
-
-  autoRefreshToggle.addEventListener("change", () => {
-    if (autoRefreshTimer) {
-      clearInterval(autoRefreshTimer);
-      autoRefreshTimer = null;
-    }
-    if (autoRefreshToggle.checked) {
-      syncFromWebhook();
-      autoRefreshTimer = setInterval(syncFromWebhook, 15000);
-    }
-  });
-
   searchInput.addEventListener("input", renderAll);
 
   exportCsvBtn.addEventListener("click", () => {
@@ -419,43 +308,22 @@ function doGet(e) {
     URL.revokeObjectURL(url);
   });
 
-  openScriptModalBtn.addEventListener("click", () => {
-    appsScriptPreview.value = APPS_SCRIPT_SOURCE;
-    scriptModal.classList.remove("hidden");
-  });
-
-  closeScriptModalBtn.addEventListener("click", () => {
-    scriptModal.classList.add("hidden");
-  });
-
-  scriptModal.addEventListener("click", (e) => {
-    if (e.target === scriptModal) scriptModal.classList.add("hidden");
-  });
-
-  copyAppsScriptBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(APPS_SCRIPT_SOURCE);
-      copyAppsScriptBtn.textContent = "Copied!";
-      setTimeout(() => {
-        copyAppsScriptBtn.textContent = "Copy Apps Script Code";
-      }, 1800);
-    } catch (_) {
-      appsScriptPreview.select();
-      document.execCommand("copy");
-    }
-  });
-
-  function boot() {
-    const savedWebhook =
-      localStorage.getItem(U.STORAGE_KEYS.ORGANIZER_WEBHOOK) ||
-      (CFG && CFG.COLLECTOR_WEBHOOK_URL) ||
-      "";
-    webhookUrlInput.value = savedWebhook;
+  async function boot() {
     deployedUrlInput.value = defaultStudentBaseUrl();
     updateQrPanel();
     renderAll();
-    if (U.isValidWebhookUrl(savedWebhook)) {
-      syncFromWebhook();
+
+    const configuredWebhook = (CFG && CFG.COLLECTOR_WEBHOOK_URL) || "";
+    if (U.isValidWebhookUrl(configuredWebhook)) {
+      try {
+        const remoteRows = await U.fetchResultsFromWebhook(configuredWebhook.trim());
+        persistRecords(U.mergeRecords(records, remoteRows));
+      } catch (_) {
+        // Keep local records if offline
+      }
+    } else if (participantsSubnoteEl) {
+      participantsSubnoteEl.textContent =
+        "Sorted by highest marks and shortest completion time (showing submissions stored in this browser)";
     }
   }
 
