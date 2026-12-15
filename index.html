@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Craft Tech – Online Quiz Test</title>
+  <link rel="icon" type="image/jpeg" href="craft-tech-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="craft-tech-logo.jpg" alt="Craft Tech Logo" class="brand-logo" />
+        <div class="brand-text">
+          <p class="brand-title">Craft Tech</p>
+          <p class="brand-subtitle">AI Powered Website Development Workshop</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="headerStudentBadge" class="pill-badge hidden"></span>
+        <span id="headerModeBadge" class="pill-badge pill-badge--gold">Online MCQ Test</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- 1. STUDENT REGISTRATION -->
+    <section id="viewRegister" class="card">
+      <div class="card-accent"></div>
+      <div class="card-body">
+        <div class="hero-header">
+          <div class="hero-logo-wrap">
+            <img src="craft-tech-logo.jpg" alt="Craft Tech" class="hero-logo" />
+          </div>
+          <span class="eyebrow">Workshop Assessment</span>
+          <h1 class="page-title">Craft Tech – Online Quiz Test</h1>
+          <p class="page-lead">
+            Enter your full name and email address to begin the AI Powered Website Development Workshop examination.
+          </p>
+        </div>
+
+        <div class="quick-facts">
+          <div class="fact-box">
+            <span class="fact-value">50</span>
+            <span class="fact-label">Questions</span>
+          </div>
+          <div class="fact-box">
+            <span class="fact-value">30s</span>
+            <span class="fact-label">Per Question</span>
+          </div>
+          <div class="fact-box">
+            <span class="fact-value">50</span>
+            <span class="fact-label">Total Marks</span>
+          </div>
+        </div>
+
+        <div id="registerAlert" class="alert alert--error hidden" role="alert"></div>
+
+        <form id="registerForm" class="form-stack" novalidate>
+          <div class="field-group">
+            <label for="studentName" class="field-label">Student Full Name</label>
+            <input
+              id="studentName"
+              name="studentName"
+              type="text"
+              class="field-input"
+              placeholder="e.g. Aarav Sharma"
+              autocomplete="name"
+              required
+            />
+            <p id="nameError" class="field-error hidden"></p>
+          </div>
+
+          <div class="field-group">
+            <label for="studentEmail" class="field-label">Email Address</label>
+            <input
+              id="studentEmail"
+              name="studentEmail"
+              type="email"
+              class="field-input"
+              placeholder="e.g. aarav@example.com"
+              autocomplete="email"
+              required
+            />
+            <p id="emailError" class="field-error hidden"></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            Continue to Instructions
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. EXAMINATION INSTRUCTIONS -->
+    <section id="viewInstructions" class="card hidden">
+      <div class="card-accent"></div>
+      <div class="card-body">
+        <span class="eyebrow">Before You Start</span>
+        <h2 class="page-title">Examination Instructions</h2>
+        <p class="page-lead" style="margin-left:0; text-align:left;">
+          Welcome, <strong id="instrStudentName"></strong> (<span id="instrStudentEmail"></span>). Please read the rules carefully before starting.
+        </p>
+
+        <div class="instructions-grid">
+          <div class="rule-item">
+            <div class="rule-icon">50</div>
+            <div class="rule-text">
+              <strong>50 Multiple-Choice Questions (50 Marks)</strong>
+              <span>Each correct answer carries 1 mark. There is no negative marking.</span>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">30s</div>
+            <div class="rule-text">
+              <strong>30 Seconds Per Question (25 Minutes Max)</strong>
+              <span>The quiz automatically moves to the next question when the 30-second timer expires. Unanswered questions receive 0 marks.</span>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">→</div>
+            <div class="rule-text">
+              <strong>Forward Navigation Only</strong>
+              <span>Questions appear one at a time. You cannot return to completed questions.</span>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">1×</div>
+            <div class="rule-text">
+              <strong>Single Attempt &amp; Timer Persistence</strong>
+              <span>Only one attempt is permitted per student. Refreshing the page will resume your current question and remaining time.</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="startExamBtn" type="button" class="btn btn-gold btn-block">
+          Start Examination Now
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. DISTRACTION-FREE QUIZ INTERFACE -->
+    <section id="viewQuiz" class="card hidden" aria-live="polite">
+      <div class="card-accent"></div>
+      <div class="card-body">
+        <div class="quiz-status-bar">
+          <div class="question-counter">
+            <span class="question-counter-label">Question</span>
+            <span id="questionNumber" class="question-counter-num">1 / 50</span>
+          </div>
+          <div id="timerPill" class="timer-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="timerText">00:30</span>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-label="Overall progress">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div class="timer-bar-track" aria-hidden="true">
+          <div id="timerBarFill" class="timer-bar-fill"></div>
+        </div>
+
+        <h2 id="questionText" class="question-text"></h2>
+
+        <div id="optionsContainer" class="options-list" role="radiogroup" aria-label="Answer options"></div>
+
+        <div class="quiz-footer">
+          <span id="quizProgressHint" class="quiz-hint">Select an option or wait for timer</span>
+          <button id="nextBtn" type="button" class="btn btn-primary">
+            <span id="nextBtnLabel">Next Question</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RESULT SCREEN -->
+    <section id="viewResult" class="card hidden">
+      <div class="card-accent"></div>
+      <div class="card-body">
+        <div class="score-hero">
+          <div class="score-hero-eyebrow">Examination Completed</div>
+          <div id="resultScoreBig" class="score-big">0 / 50</div>
+          <div id="resultScorePct" class="score-sub">0% Accuracy</div>
+        </div>
+
+        <div class="student-summary-box">
+          <div>
+            <strong id="resultStudentName"></strong>
+            <span id="resultStudentEmail"></span>
+          </div>
+          <div style="text-align:right;">
+            <strong id="resultCompletionTime">0m 00s</strong>
+            <span>Completion Time</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="statTotal" class="stat-value">0 / 50</div>
+            <div class="stat-label">Total Score</div>
+          </div>
+          <div class="stat-card">
+            <div id="statCorrect" class="stat-value">0</div>
+            <div class="stat-label">Correct</div>
+          </div>
+          <div class="stat-card">
+            <div id="statIncorrect" class="stat-value stat-value--danger">0</div>
+            <div class="stat-label">Incorrect</div>
+          </div>
+          <div class="stat-card">
+            <div id="statUnanswered" class="stat-value stat-value--gold">0</div>
+            <div class="stat-label">Unanswered</div>
+          </div>
+        </div>
+
+        <div id="submissionStatusAlert" class="alert alert--warning" role="status"></div>
+
+        <div class="backup-box">
+          <strong style="color:var(--green-900); font-size:0.92rem;">Result Verification &amp; Backup</strong>
+          <p style="margin:0.25rem 0 0; font-size:0.83rem; color:var(--text-secondary);">
+            Keep or share your verified result code or download the result file if requested by the organizer.
+          </p>
+          <div class="backup-actions">
+            <button id="copyResultCodeBtn" type="button" class="btn btn-primary btn-sm">Copy Result Code</button>
+            <button id="downloadResultJsonBtn" type="button" class="btn btn-outline btn-sm">Download Result (.json)</button>
+            <a id="whatsappShareBtn" class="btn btn-gold btn-sm" target="_blank" rel="noopener noreferrer">Share via WhatsApp</a>
+          </div>
+          <textarea id="resultCodePreview" class="code-preview" rows="2" readonly aria-label="Verified Result Code"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="pageFooter" class="page-footer">
+    Craft Tech &bull; AI Powered Website Development Workshop &bull;
+    <a href="organizer.html">Organizer Results</a>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="questions.js"></script>
+  <script src="shared.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>
