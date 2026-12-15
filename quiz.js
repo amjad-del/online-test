@@ -25,6 +25,7 @@
   const headerModeBadge = document.getElementById("headerModeBadge");
 
   const registerForm = document.getElementById("registerForm");
+  const registerSubmitBtn = document.getElementById("registerSubmitBtn");
   const studentNameInput = document.getElementById("studentName");
   const studentEmailInput = document.getElementById("studentEmail");
   const nameErrorEl = document.getElementById("nameError");
@@ -353,7 +354,7 @@
   }
 
   // Event Handlers
-  registerForm.addEventListener("submit", (e) => {
+  registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearErrors();
 
@@ -361,11 +362,17 @@
     const email = U.sanitizeEmail(studentEmailInput.value);
 
     let hasError = false;
-    if (!U.isValidName(name)) {
-      showFieldError(nameErrorEl, "Please enter your full name (at least 2 characters).");
+    if (!name) {
+      showFieldError(nameErrorEl, "Student full name is required.");
+      hasError = true;
+    } else if (!U.isValidName(name)) {
+      showFieldError(nameErrorEl, "Please enter a valid full name (at least 2 letters).");
       hasError = true;
     }
-    if (!U.isValidEmail(email)) {
+    if (!email) {
+      showFieldError(emailErrorEl, "Email address is required.");
+      hasError = true;
+    } else if (!U.isValidEmail(email)) {
       showFieldError(emailErrorEl, "Please enter a valid email address.");
       hasError = true;
     }
@@ -374,7 +381,7 @@
     const completedMap = getCompletedMap();
     if (completedMap[email]) {
       showRegisterAlert(
-        "This email address has already completed the examination on this device. Only one attempt is allowed.",
+        "Only one attempt is allowed. This email address has already attended the examination.",
         false
       );
       return;
@@ -383,12 +390,26 @@
     const deviceCompleted = U.readJsonStorage(U.STORAGE_KEYS.DEVICE_COMPLETED, null);
     if (deviceCompleted && deviceCompleted.email && deviceCompleted.email !== email) {
       showRegisterAlert(
-        "An examination attempt has already been submitted on this device (" +
+        "Only one attempt is allowed. An examination has already been completed on this device (" +
           deviceCompleted.email +
-          "). Only one attempt per device/student is permitted.",
+          ").",
         false
       );
       return;
+    }
+
+    const collectorUrl = U.resolveCollectorUrl();
+    if (U.isValidWebhookUrl(collectorUrl)) {
+      if (registerSubmitBtn) registerSubmitBtn.disabled = true;
+      const alreadyUsed = await U.checkEmailAlreadyAttended(collectorUrl, email);
+      if (registerSubmitBtn) registerSubmitBtn.disabled = false;
+      if (alreadyUsed) {
+        showRegisterAlert(
+          "Only one attempt is allowed. This email address has already attended the examination.",
+          false
+        );
+        return;
+      }
     }
 
     session = {
@@ -399,7 +420,7 @@
       answers: new Array(TOTAL_Q).fill(null),
       examStartedAt: null,
       questionStartedAt: null,
-      collectorUrl: U.resolveCollectorUrl(),
+      collectorUrl,
       result: null
     };
     saveSession();

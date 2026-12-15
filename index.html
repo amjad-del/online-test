@@ -62,7 +62,7 @@
 
         <form id="registerForm" class="form-stack" novalidate>
           <div class="field-group">
-            <label for="studentName" class="field-label">Student Full Name</label>
+            <label for="studentName" class="field-label">Student Full Name <span style="color:var(--danger-600);">*</span></label>
             <input
               id="studentName"
               name="studentName"
@@ -76,7 +76,7 @@
           </div>
 
           <div class="field-group">
-            <label for="studentEmail" class="field-label">Email Address</label>
+            <label for="studentEmail" class="field-label">Email Address <span style="color:var(--danger-600);">*</span></label>
             <input
               id="studentEmail"
               name="studentEmail"
@@ -89,7 +89,7 @@
             <p id="emailError" class="field-error hidden"></p>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block">
+          <button id="registerSubmitBtn" type="submit" class="btn btn-primary btn-block">
             Continue to Instructions
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14"></path>
@@ -236,8 +236,7 @@
   </main>
 
   <footer id="pageFooter" class="page-footer">
-    Craft Tech &bull; AI Powered Website Development Workshop &bull;
-    <a href="organizer.html">Organizer Results</a>
+    Craft Tech &bull; AI Powered Website Development Workshop
   </footer>
 
   <script src="config.js"></script>

@@ -80,9 +80,26 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+function doGet(e) {
   var sheet = getSheet_();
   var lastRow = sheet.getLastRow();
+
+  if (e && e.parameter && e.parameter.action === "check") {
+    var targetEmail = String(e.parameter.email || "").trim().toLowerCase();
+    var exists = false;
+    if (targetEmail && lastRow > 1) {
+      var emails = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
+      for (var k = 0; k < emails.length; k++) {
+        if (String(emails[k][0] || "").trim().toLowerCase() === targetEmail) {
+          exists = true;
+          break;
+        }
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, exists: exists }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   var results = [];
   if (lastRow > 1) {
     var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();

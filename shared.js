@@ -325,20 +325,36 @@
     return str;
   }
 
+  async function checkEmailAlreadyAttended(webhookUrl, email) {
+    if (!isValidWebhookUrl(webhookUrl) || !email) return false;
+    try {
+      const url = new URL(webhookUrl);
+      url.searchParams.set("action", "check");
+      url.searchParams.set("email", sanitizeEmail(email));
+      url.searchParams.set("_ts", String(Date.now()));
+      const res = await fetch(url.toString(), { method: "GET", redirect: "follow" });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (data && typeof data.exists === "boolean") return data.exists;
+      if (Array.isArray(data && data.results)) {
+        const clean = sanitizeEmail(email);
+        return data.results.some((r) => sanitizeEmail(r.email) === clean);
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function recordsToCsv(rankedRecords) {
     const headers = [
       "Rank",
       "Student Name",
       "Email Address",
-      "Score",
+      "Marks",
       "Total Marks",
-      "Correct Answers",
-      "Incorrect Answers",
-      "Unanswered",
       "Completion Time",
-      "Completion Time (Seconds)",
-      "Source",
-      "Submitted At"
+      "Completion Time (Seconds)"
     ];
     const lines = [headers.map(escapeCsvCell).join(",")];
     rankedRecords.forEach((r, idx) => {
@@ -349,13 +365,8 @@
           r.email,
           r.score,
           r.totalQuestions,
-          r.correct,
-          r.incorrect,
-          r.unanswered,
           formatDuration(r.completionTimeSec),
-          r.completionTimeSec,
-          r.source || "Recorded",
-          r.submittedAt
+          r.completionTimeSec
         ]
           .map(escapeCsvCell)
           .join(",")
@@ -403,6 +414,7 @@
     resolveCollectorUrl,
     submitResultToWebhook,
     fetchResultsFromWebhook,
+    checkEmailAlreadyAttended,
     recordsToCsv,
     readJsonStorage,
     writeJsonStorage

@@ -26,16 +26,8 @@
   const autoRefreshToggle = document.getElementById("autoRefreshToggle");
   const syncStatusText = document.getElementById("syncStatusText");
 
-  const importCodeInput = document.getElementById("importCodeInput");
-  const importCodesBtn = document.getElementById("importCodesBtn");
-  const importJsonInput = document.getElementById("importJsonInput");
-  const importStatusText = document.getElementById("importStatusText");
-
   const searchInput = document.getElementById("searchInput");
-  const sortSelect = document.getElementById("sortSelect");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
-  const clearOrganizerBtn = document.getElementById("clearOrganizerBtn");
-  const resetOwnTestBtn = document.getElementById("resetOwnTestBtn");
   const resultsTableBody = document.getElementById("resultsTableBody");
 
   const scriptModal = document.getElementById("scriptModal");
@@ -96,9 +88,24 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+function doGet(e) {
   var sheet = getSheet_();
   var lastRow = sheet.getLastRow();
+  if (e && e.parameter && e.parameter.action === "check") {
+    var targetEmail = String(e.parameter.email || "").trim().toLowerCase();
+    var exists = false;
+    if (targetEmail && lastRow > 1) {
+      var emails = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
+      for (var k = 0; k < emails.length; k++) {
+        if (String(emails[k][0] || "").trim().toLowerCase() === targetEmail) {
+          exists = true;
+          break;
+        }
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, exists: exists }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   var results = [];
   if (lastRow > 1) {
     var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
@@ -134,8 +141,7 @@ function doGet() {
     if (saved && !isLocalAddress(saved)) return saved;
 
     const currentHref = window.location.href.split("?")[0].split("#")[0];
-    const indexHref = currentHref.replace(/organizer(\.html)?$/i, "index.html");
-    return indexHref;
+    return currentHref.replace(/organizer(\.html)?$/i, "index.html");
   }
 
   function buildStudentShareUrl() {
@@ -150,7 +156,7 @@ function doGet() {
         u.searchParams.set("collect", U.toBase64Url(webhook));
         return u.toString();
       } catch (_) {
-        // Fallback if malformed
+        // Fallback
       }
     }
     return base;
@@ -186,8 +192,8 @@ function doGet() {
       winnerSpotlightEl.innerHTML =
         '<div class="winner-card">' +
         '<span class="winner-badge">Awaiting Submissions</span>' +
-        '<p class="winner-name" style="font-size:1.25rem;">No student results collected yet</p>' +
-        '<p class="winner-email">Share the QR code on the right or import student results below.</p>' +
+        '<p class="winner-name" style="font-size:1.25rem;">No participants yet</p>' +
+        '<p class="winner-email">Share the QR code to begin the examination.</p>' +
         "</div>";
       return;
     }
@@ -208,9 +214,9 @@ function doGet() {
       const desc = document.createElement("p");
       desc.className = "winner-email";
       desc.textContent =
-        "Both score (" + evalRes.topScore + "/50) and completion time (" +
+        "Identical marks (" + evalRes.topScore + "/50) and time (" +
         U.formatDuration(evalRes.topTimeSec) +
-        ") are identical. A tie-breaker is required for: " +
+        "). Tie-breaker needed between: " +
         evalRes.tiedCandidates.map((c) => c.name + " (" + c.email + ")").join(", ");
 
       card.appendChild(badge);
@@ -239,28 +245,14 @@ function doGet() {
     const metrics = document.createElement("div");
     metrics.className = "winner-metrics";
     metrics.innerHTML =
-      '<div class="winner-metric-item"><strong>' + w.score + " / " + w.totalQuestions + '</strong><span>Highest Score</span></div>' +
-      '<div class="winner-metric-item"><strong>' + U.formatDuration(w.completionTimeSec) + '</strong><span>Completion Time</span></div>' +
-      '<div class="winner-metric-item"><strong>' + Math.round((w.score / w.totalQuestions) * 100) + '%</strong><span>Accuracy</span></div>';
+      '<div class="winner-metric-item"><strong>' + w.score + " / " + w.totalQuestions + '</strong><span>Highest Marks</span></div>' +
+      '<div class="winner-metric-item"><strong>' + U.formatDuration(w.completionTimeSec) + '</strong><span>Completion Time</span></div>';
 
     card.appendChild(badge);
     card.appendChild(nameEl);
     card.appendChild(emailEl);
     card.appendChild(metrics);
     winnerSpotlightEl.appendChild(card);
-  }
-
-  function getDisplaySorted(ranked) {
-    const mode = sortSelect.value;
-    const copy = [...ranked];
-    if (mode === "time") {
-      copy.sort((a, b) => a.completionTimeSec - b.completionTimeSec || b.score - a.score);
-    } else if (mode === "name") {
-      copy.sort((a, b) => a.name.localeCompare(b.name));
-    } else if (mode === "recent") {
-      copy.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
-    }
-    return copy;
   }
 
   function renderAll() {
@@ -277,12 +269,11 @@ function doGet() {
       summaryAvgScoreEl.textContent = "0.0";
     }
 
-    // Build canonical rank index map
     const rankByEmail = new Map();
     ranked.forEach((r, idx) => rankByEmail.set(r.email, idx + 1));
 
     const q = (searchInput.value || "").trim().toLowerCase();
-    const filtered = getDisplaySorted(ranked).filter(
+    const filtered = ranked.filter(
       (r) => !q || r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)
     );
 
@@ -290,11 +281,11 @@ function doGet() {
     if (filtered.length === 0) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
-      td.colSpan = 8;
+      td.colSpan = 5;
       td.style.textAlign = "center";
       td.style.padding = "2rem 1rem";
       td.style.color = "var(--text-muted)";
-      td.textContent = ranked.length === 0 ? "No student submissions yet." : "No matching students found.";
+      td.textContent = ranked.length === 0 ? "No completed participants yet." : "No matching participants found.";
       tr.appendChild(td);
       resultsTableBody.appendChild(tr);
       return;
@@ -318,25 +309,15 @@ function doGet() {
       const tdEmail = document.createElement("td");
       tdEmail.textContent = r.email;
 
-      const tdScore = document.createElement("td");
-      tdScore.className = "score-pill";
-      tdScore.textContent = r.score + " / " + r.totalQuestions;
-
-      const tdBreakdown = document.createElement("td");
-      tdBreakdown.className = "mono";
-      tdBreakdown.textContent = r.correct + " / " + r.incorrect + " / " + r.unanswered;
+      const tdMarks = document.createElement("td");
+      tdMarks.className = "score-pill";
+      tdMarks.textContent = r.score + " / " + r.totalQuestions;
 
       const tdTime = document.createElement("td");
       tdTime.className = "mono";
       tdTime.textContent = U.formatDuration(r.completionTimeSec);
 
-      const tdSource = document.createElement("td");
-      tdSource.textContent = r.source || "Recorded";
-
-      const tdAt = document.createElement("td");
-      tdAt.textContent = U.formatTimestamp(r.submittedAt);
-
-      tr.append(tdRank, tdName, tdEmail, tdScore, tdBreakdown, tdTime, tdSource, tdAt);
+      tr.append(tdRank, tdName, tdEmail, tdMarks, tdTime);
       resultsTableBody.appendChild(tr);
     });
   }
@@ -347,18 +328,17 @@ function doGet() {
       syncStatusText.textContent = "Enter a valid Google Apps Script Web App URL first.";
       return;
     }
-    syncStatusText.textContent = "Fetching live results...";
+    syncStatusText.textContent = "Syncing results...";
     try {
       const remoteRows = await U.fetchResultsFromWebhook(url);
       persistRecords(U.mergeRecords(records, remoteRows));
       syncStatusText.textContent =
-        "Synced " + remoteRows.length + " row(s) from live sheet at " + new Date().toLocaleTimeString() + ".";
+        "Synced " + remoteRows.length + " participant(s) at " + new Date().toLocaleTimeString() + ".";
     } catch (err) {
       syncStatusText.textContent = "Sync failed: " + (err.message || "Network error");
     }
   }
 
-  // Event bindings
   deployedUrlInput.addEventListener("input", () => {
     const val = deployedUrlInput.value.trim();
     if (val && !isLocalAddress(val)) {
@@ -422,45 +402,7 @@ function doGet() {
     }
   });
 
-  importCodesBtn.addEventListener("click", () => {
-    const extracted = U.extractResultCodesFromText(importCodeInput.value);
-    if (extracted.length === 0) {
-      importStatusText.textContent = "No valid CTQ1:... result codes found in the text box.";
-      return;
-    }
-    persistRecords(U.mergeRecords(records, extracted));
-    importCodeInput.value = "";
-    importStatusText.textContent = "Imported " + extracted.length + " verified student result(s).";
-  });
-
-  importJsonInput.addEventListener("change", async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const imported = [];
-    for (const file of files) {
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        const list = Array.isArray(parsed) ? parsed : [parsed];
-        list.forEach((item) => {
-          const norm = U.normalizeRecord(Object.assign({}, item, { source: "Imported JSON" }));
-          if (norm) imported.push(norm);
-        });
-      } catch (_) {
-        // Skip invalid file
-      }
-    }
-    if (imported.length > 0) {
-      persistRecords(U.mergeRecords(records, imported));
-      importStatusText.textContent = "Imported " + imported.length + " record(s) from JSON file(s).";
-    } else {
-      importStatusText.textContent = "No valid result records found in the selected file(s).";
-    }
-    importJsonInput.value = "";
-  });
-
   searchInput.addEventListener("input", renderAll);
-  sortSelect.addEventListener("change", renderAll);
 
   exportCsvBtn.addEventListener("click", () => {
     const ranked = U.rankSubmissions(records);
@@ -475,19 +417,6 @@ function doGet() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-  });
-
-  clearOrganizerBtn.addEventListener("click", () => {
-    if (!window.confirm("Clear all locally stored/imported results from this organizer view?")) return;
-    persistRecords([]);
-    importStatusText.textContent = "Local organizer list cleared.";
-  });
-
-  resetOwnTestBtn.addEventListener("click", () => {
-    localStorage.removeItem(U.STORAGE_KEYS.ACTIVE_SESSION);
-    localStorage.removeItem(U.STORAGE_KEYS.COMPLETED_MAP);
-    localStorage.removeItem(U.STORAGE_KEYS.DEVICE_COMPLETED);
-    window.alert("Your browser's student test attempt lock has been reset for testing.");
   });
 
   openScriptModalBtn.addEventListener("click", () => {
@@ -516,7 +445,6 @@ function doGet() {
     }
   });
 
-  // Boot organizer page
   function boot() {
     const savedWebhook =
       localStorage.getItem(U.STORAGE_KEYS.ORGANIZER_WEBHOOK) ||
