@@ -1,5 +1,6 @@
 /**
  * Exact 50 MCQ Questions & Verified Answer Key (Balanced A/B/C/D options)
+ * Levels: Low (Q1-Q17), Medium (Q18-Q34), High (Q35-Q50)
  * Craft Tech – AI Powered Website Development Workshop
  *
  * Option indices: 0 = A, 1 = B, 2 = C, 3 = D
@@ -7,6 +8,7 @@
 window.CRAFT_TECH_QUESTIONS = [
   {
     "id": 1,
+    "level": "low",
     "question": "What is the primary purpose of a website?",
     "options": [
       "To operate a computer",
@@ -18,6 +20,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 2,
+    "level": "low",
     "question": "Which of the following is a web browser?",
     "options": [
       "GitHub",
@@ -29,6 +32,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 3,
+    "level": "low",
     "question": "What does HTML stand for?",
     "options": [
       "Hyper Text Markup Language",
@@ -40,6 +44,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 4,
+    "level": "low",
     "question": "Which language is primarily used to style a webpage?",
     "options": [
       "SQL",
@@ -51,6 +56,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 5,
+    "level": "low",
     "question": "Which language makes webpages interactive?",
     "options": [
       "HTML",
@@ -62,6 +68,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 6,
+    "level": "low",
     "question": "What is a domain name?",
     "options": [
       "A programming language",
@@ -73,6 +80,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 7,
+    "level": "low",
     "question": "What is the purpose of web hosting?",
     "options": [
       "To design a logo",
@@ -84,6 +92,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 8,
+    "level": "low",
     "question": "What does URL stand for?",
     "options": [
       "Uniform Resource Locator",
@@ -95,6 +104,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 9,
+    "level": "low",
     "question": "Which HTML tag creates a hyperlink?",
     "options": [
       "<img>",
@@ -106,6 +116,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 10,
+    "level": "low",
     "question": "Which HTML tag is used to display an image?",
     "options": [
       "<picture-text>",
@@ -117,6 +128,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 11,
+    "level": "low",
     "question": "What is the primary role of a frontend developer?",
     "options": [
       "Manage electricity",
@@ -128,6 +140,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 12,
+    "level": "low",
     "question": "What is the primary role of a backend?",
     "options": [
       "Handle server-side logic and data processing",
@@ -139,6 +152,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 13,
+    "level": "low",
     "question": "Which of these is a database?",
     "options": [
       "Photoshop",
@@ -150,6 +164,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 14,
+    "level": "low",
     "question": "Which part of a website is responsible for displaying content to users?",
     "options": [
       "Database",
@@ -161,6 +176,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 15,
+    "level": "low",
     "question": "What is the main purpose of a web server?",
     "options": [
       "To design website logos",
@@ -172,6 +188,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 16,
+    "level": "low",
     "question": "What is the purpose of JavaScript?",
     "options": [
       "Add behaviour and interactivity to websites",
@@ -183,6 +200,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 17,
+    "level": "low",
     "question": "What is Google Stitch mainly used for?",
     "options": [
       "Database management",
@@ -194,6 +212,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 18,
+    "level": "medium",
     "question": "What is Antigravity used for in our workshop workflow?",
     "options": [
       "Editing photographs only",
@@ -205,6 +224,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 19,
+    "level": "medium",
     "question": "What is Supabase primarily used for?",
     "options": [
       "Designing logos",
@@ -216,6 +236,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 20,
+    "level": "medium",
     "question": "What is Render commonly used for?",
     "options": [
       "Hosting and deploying applications",
@@ -227,6 +248,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 21,
+    "level": "medium",
     "question": "What is responsive web design?",
     "options": [
       "Making websites load only on computers",
@@ -238,6 +260,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 22,
+    "level": "medium",
     "question": "What does HTTPS provide?",
     "options": [
       "Free domain registration",
@@ -249,6 +272,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 23,
+    "level": "medium",
     "question": "What is Git mainly used for?",
     "options": [
       "Database hosting",
@@ -260,6 +284,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 24,
+    "level": "medium",
     "question": "What does API stand for?",
     "options": [
       "Application Programming Interface",
@@ -271,6 +296,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 25,
+    "level": "medium",
     "question": "What is the purpose of a website's home page?",
     "options": [
       "To execute database backups",
@@ -282,6 +308,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 26,
+    "level": "medium",
     "question": "A user enters a website address in Chrome. Which component helps translate the domain name into an IP address?",
     "options": [
       "JavaScript",
@@ -293,6 +320,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 27,
+    "level": "medium",
     "question": "A website's design looks correct on a laptop but breaks on a mobile phone. What should the developer improve?",
     "options": [
       "Database",
@@ -304,6 +332,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 28,
+    "level": "medium",
     "question": "A student creates a login page using HTML and CSS. Where should the actual password verification happen?",
     "options": [
       "Backend",
@@ -315,6 +344,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 29,
+    "level": "medium",
     "question": "A website displays information but cannot save new user registrations. Which functionality is most likely missing?",
     "options": [
       "A different logo",
@@ -326,6 +356,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 30,
+    "level": "medium",
     "question": "A website's frontend needs information stored in its backend. What is commonly used for communication between them?",
     "options": [
       "CSS",
@@ -337,6 +368,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 31,
+    "level": "medium",
     "question": "A developer asks Google Stitch to create a website design. What should be provided to get a useful result?",
     "options": [
       "Only the word \"website\"",
@@ -348,6 +380,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 32,
+    "level": "medium",
     "question": "Google Stitch creates a beautiful login screen, but the login button does nothing. Why?",
     "options": [
       "The logo is too small",
@@ -359,6 +392,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 33,
+    "level": "medium",
     "question": "An Antigravity AI coding agent generates a website. What should the developer do before considering the work complete?",
     "options": [
       "Review the code and test the website's functionality",
@@ -370,6 +404,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 34,
+    "level": "medium",
     "question": "You ask an AI coding agent to change the home page, but it also modifies the login page. What is the best way to reduce this problem?",
     "options": [
       "Stop using HTML",
@@ -381,6 +416,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 35,
+    "level": "high",
     "question": "A website works locally but fails after deploying to Render. What should you check first?",
     "options": [
       "Monitor brightness",
@@ -392,6 +428,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 36,
+    "level": "high",
     "question": "What is the main difference between frontend and backend?",
     "options": [
       "Frontend stores all server passwords",
@@ -403,6 +440,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 37,
+    "level": "high",
     "question": "A website needs to store user registration details even after the browser is closed. Where should the data normally be stored?",
     "options": [
       "Database",
@@ -414,6 +452,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 38,
+    "level": "high",
     "question": "Why is a database needed in a dynamic website?",
     "options": [
       "To create website animations",
@@ -425,6 +464,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 39,
+    "level": "high",
     "question": "A developer uses Supabase in a project. Which service is commonly used to store structured application data?",
     "options": [
       "HTML Canvas",
@@ -436,6 +476,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 40,
+    "level": "high",
     "question": "A developer wants to publish a website so that other people can access it through the internet. Which tool from our workshop is used for hosting?",
     "options": [
       "Antigravity",
@@ -447,6 +488,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 41,
+    "level": "high",
     "question": "Why should a developer test a website on different screen sizes before deployment?",
     "options": [
       "To check responsive behaviour",
@@ -458,6 +500,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 42,
+    "level": "high",
     "question": "An AI tool generates code with a button, but clicking it does not perform the expected action. What is missing?",
     "options": [
       "A larger heading",
@@ -469,6 +512,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 43,
+    "level": "high",
     "question": "A student designs a website in Google Stitch. What is the next logical step in our workshop workflow?",
     "options": [
       "Create a database backup",
@@ -480,6 +524,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 44,
+    "level": "high",
     "question": "Why do developers use hosting platforms such as Render?",
     "options": [
       "To draw website wireframes",
@@ -491,6 +536,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 45,
+    "level": "high",
     "question": "A website has a registration form. The user enters their name and email, then clicks Submit. What should happen next in a properly developed application?",
     "options": [
       "The form data should be sent to the backend for processing",
@@ -502,6 +548,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 46,
+    "level": "high",
     "question": "In Google Stitch, what is the purpose of a prototype?",
     "options": [
       "To host a website online",
@@ -513,6 +560,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 47,
+    "level": "high",
     "question": "A website uses Supabase to store registration details. What connects the website's user interface to Supabase?",
     "options": [
       "CSS",
@@ -524,6 +572,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 48,
+    "level": "high",
     "question": "Why should a developer separate HTML, CSS and JavaScript instead of writing everything in one large file?",
     "options": [
       "To organize structure, styling and behaviour separately",
@@ -535,6 +584,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 49,
+    "level": "high",
     "question": "What is the correct order for our workshop's AI website development workflow?",
     "options": [
       "Render → Supabase → Stitch → Antigravity",
@@ -546,6 +596,7 @@ window.CRAFT_TECH_QUESTIONS = [
   },
   {
     "id": 50,
+    "level": "high",
     "question": "A website is successfully designed and developed, but nobody can access it through the internet. What important step may still be required?",
     "options": [
       "Add more CSS comments",

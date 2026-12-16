@@ -158,14 +158,46 @@
     }
   }
 
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function buildTieredQuestionOrder() {
+    const low = [];
+    const medium = [];
+    const high = [];
+    QUESTIONS.forEach((q, idx) => {
+      const lvl = q.level || (idx < 17 ? "low" : idx < 34 ? "medium" : "high");
+      if (lvl === "low") low.push(idx);
+      else if (lvl === "medium") medium.push(idx);
+      else high.push(idx);
+    });
+    return [...shuffleArray(low), ...shuffleArray(medium), ...shuffleArray(high)];
+  }
+
+  function getQuestionAtSessionPos(pos) {
+    const order = session && Array.isArray(session.questionOrder) && session.questionOrder.length === TOTAL_Q
+      ? session.questionOrder
+      : null;
+    const qIdx = order ? order[pos] : pos;
+    return QUESTIONS[qIdx];
+  }
+
   function renderCurrentQuestion() {
     const idx = session.currentIndex;
-    const q = QUESTIONS[idx];
+    const q = getQuestionAtSessionPos(idx);
     const selectedIdx = session.answers[idx];
 
     questionNumberEl.textContent = (idx + 1) + " / " + TOTAL_Q;
     progressFillEl.style.width = (((idx + 1) / TOTAL_Q) * 100).toFixed(2) + "%";
-    questionTextEl.textContent = "Q" + q.id + ". " + q.question;
+    questionTextEl.textContent = "Q" + (idx + 1) + ". " + q.question;
     nextBtnLabel.textContent = idx === TOTAL_Q - 1 ? "Submit Examination" : "Next Question";
     quizProgressHintEl.textContent =
       selectedIdx === null || selectedIdx === undefined
@@ -266,9 +298,10 @@
 
     for (let i = 0; i < TOTAL_Q; i++) {
       const chosen = session.answers[i];
+      const q = getQuestionAtSessionPos(i);
       if (chosen === null || chosen === undefined) {
         unanswered += 1;
-      } else if (chosen === QUESTIONS[i].correctIndex) {
+      } else if (chosen === q.correctIndex) {
         correct += 1;
       } else {
         incorrect += 1;
@@ -417,6 +450,7 @@
       email,
       status: "registered",
       currentIndex: 0,
+      questionOrder: buildTieredQuestionOrder(),
       answers: new Array(TOTAL_Q).fill(null),
       examStartedAt: null,
       questionStartedAt: null,
@@ -436,6 +470,9 @@
     const now = Date.now();
     session.status = "in_progress";
     session.currentIndex = 0;
+    if (!Array.isArray(session.questionOrder) || session.questionOrder.length !== TOTAL_Q) {
+      session.questionOrder = buildTieredQuestionOrder();
+    }
     session.answers = new Array(TOTAL_Q).fill(null);
     session.examStartedAt = now;
     session.questionStartedAt = now;
