@@ -139,6 +139,13 @@
               <span>Only one attempt is permitted per student. Refreshing the page will resume your current question and remaining time.</span>
             </div>
           </div>
+          <div class="rule-item">
+            <div class="rule-icon">!</div>
+            <div class="rule-text">
+              <strong>No Tab Switching (Auto-Submit Rule)</strong>
+              <span>Switching tabs or apps gives a 1st and 2nd warning. Switching more than 2 times automatically submits your examination.</span>
+            </div>
+          </div>
         </div>
 
         <button id="startExamBtn" type="button" class="btn btn-gold btn-block">
@@ -175,6 +182,8 @@
           <div id="timerBarFill" class="timer-bar-fill"></div>
         </div>
 
+        <div id="quizTabWarningBanner" class="alert alert--warning hidden" role="alert" style="margin-bottom:1rem;"></div>
+
         <h2 id="questionText" class="question-text"></h2>
 
         <div id="optionsContainer" class="options-list" role="radiogroup" aria-label="Answer options"></div>
@@ -201,6 +210,8 @@
           <div id="resultScoreBig" class="score-big">0 / 50</div>
           <div id="resultScorePct" class="score-sub">0% Accuracy</div>
         </div>
+
+        <div id="resultAutoSubmitNotice" class="alert alert--error hidden" role="alert" style="margin-bottom:1.1rem;"></div>
 
         <div class="student-summary-box">
           <div>
@@ -234,6 +245,16 @@
       </div>
     </section>
   </main>
+
+  <!-- TAB SWITCH WARNING MODAL -->
+  <div id="tabWarningModal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="tabWarningTitle">
+    <div class="modal-card" style="max-width:460px; text-align:center;">
+      <span id="tabWarningBadge" class="eyebrow" style="background:var(--danger-bg); border-color:#f3c4c4; color:#8e2222;">Warning</span>
+      <h3 id="tabWarningTitle" class="section-heading" style="margin-top:0.25rem;">Tab Switch Detected</h3>
+      <p id="tabWarningMessage" style="margin:0.5rem 0 1.25rem; font-size:0.94rem; color:var(--text-secondary);"></p>
+      <button id="ackTabWarningBtn" type="button" class="btn btn-primary btn-block">I Understand, Continue Test</button>
+    </div>
+  </div>
 
   <footer id="pageFooter" class="page-footer">
     Craft Tech &bull; AI Powered Website Development Workshop

@@ -42,6 +42,7 @@
   const progressFillEl = document.getElementById("progressFill");
   const timerBarFillEl = document.getElementById("timerBarFill");
   const questionTextEl = document.getElementById("questionText");
+  const quizTabWarningBanner = document.getElementById("quizTabWarningBanner");
   const optionsContainerEl = document.getElementById("optionsContainer");
   const quizProgressHintEl = document.getElementById("quizProgressHint");
   const nextBtn = document.getElementById("nextBtn");
@@ -56,10 +57,19 @@
   const statCorrect = document.getElementById("statCorrect");
   const statIncorrect = document.getElementById("statIncorrect");
   const statUnanswered = document.getElementById("statUnanswered");
+  const resultAutoSubmitNotice = document.getElementById("resultAutoSubmitNotice");
+  const tabWarningModal = document.getElementById("tabWarningModal");
+  const tabWarningBadge = document.getElementById("tabWarningBadge");
+  const tabWarningTitle = document.getElementById("tabWarningTitle");
+  const tabWarningMessage = document.getElementById("tabWarningMessage");
+  const ackTabWarningBtn = document.getElementById("ackTabWarningBtn");
 
   let session = null;
   let timerHandle = null;
   let isSubmitting = false;
+  let isPageReloading = false;
+  let pendingWarningCount = 0;
+  let lastViolationAt = 0;
 
   function showOnlyView(viewEl) {
     [viewRegister, viewInstructions, viewQuiz, viewResult].forEach((el) => {
@@ -147,6 +157,7 @@
     }
     updateHeaderStudent(session.name);
     showOnlyView(viewQuiz);
+    renderTabWarningBanner();
     renderCurrentQuestion();
     startTimerInterval();
 
@@ -291,7 +302,7 @@
     }
   }
 
-  function computeResult(wasAutoExpiredOnReload) {
+  function computeResult(wasAutoExpiredOnReload, autoSubmitReason) {
     let correct = 0;
     let incorrect = 0;
     let unanswered = 0;
@@ -326,16 +337,19 @@
       incorrect,
       unanswered,
       completionTimeSec,
+      tabSwitches: Number(session.tabSwitches || 0),
+      autoSubmittedReason: autoSubmitReason || null,
       submittedAt: new Date(endTimeMs).toISOString(),
       collectorUrl: session.collectorUrl || U.resolveCollectorUrl(),
       syncStatus: "pending"
     };
   }
 
-  async function finalizeAndSubmitExam(wasAutoExpiredOnReload) {
+  async function finalizeAndSubmitExam(wasAutoExpiredOnReload, autoSubmitReason) {
     if (isSubmitting) return;
     isSubmitting = true;
     stopTimerInterval();
+    if (tabWarningModal) tabWarningModal.classList.add("hidden");
 
     if (session.status === "submitted" && session.result) {
       renderResultScreen(session.result);
@@ -343,7 +357,7 @@
       return;
     }
 
-    const result = computeResult(wasAutoExpiredOnReload);
+    const result = computeResult(wasAutoExpiredOnReload, autoSubmitReason);
     session.status = "submitted";
     session.result = result;
     saveSession();
@@ -384,6 +398,67 @@
     statCorrect.textContent = String(result.correct);
     statIncorrect.textContent = String(result.incorrect);
     statUnanswered.textContent = String(result.unanswered);
+
+    if (resultAutoSubmitNotice) {
+      if (result.autoSubmittedReason === "tab_switch") {
+        resultAutoSubmitNotice.textContent =
+          "Examination was automatically submitted because you switched tabs/apps more than 2 times.";
+        resultAutoSubmitNotice.classList.remove("hidden");
+      } else {
+        resultAutoSubmitNotice.classList.add("hidden");
+      }
+    }
+  }
+
+  function renderTabWarningBanner() {
+    if (!quizTabWarningBanner || !session) return;
+    const count = Number(session.tabSwitches || 0);
+    if (count === 1) {
+      quizTabWarningBanner.textContent =
+        "Warning 1 of 2: You switched tabs once. Switching more than 2 times will automatically submit your test.";
+      quizTabWarningBanner.classList.remove("hidden");
+    } else if (count >= 2) {
+      quizTabWarningBanner.textContent =
+        "Final Warning (2 of 2): You switched tabs a second time. One more tab switch will automatically submit your test.";
+      quizTabWarningBanner.classList.remove("hidden");
+    } else {
+      quizTabWarningBanner.classList.add("hidden");
+    }
+  }
+
+  function showTabWarningModal(count) {
+    if (!tabWarningModal) return;
+    if (count === 1) {
+      tabWarningBadge.textContent = "1st Tab Switch Alert";
+      tabWarningTitle.textContent = "You Switched Tabs (1st Time)";
+      tabWarningMessage.textContent =
+        "Please stay on the examination screen. You switched tabs 1 time. Switching more than 2 times will automatically submit your test.";
+    } else {
+      tabWarningBadge.textContent = "2nd Tab Switch – Final Warning";
+      tabWarningTitle.textContent = "You Switched Tabs (2nd Time)";
+      tabWarningMessage.textContent =
+        "Final warning! You switched tabs a 2nd time. If you switch tabs one more time (more than 2 times), your examination will be automatically submitted.";
+    }
+    tabWarningModal.classList.remove("hidden");
+  }
+
+  function handleTabViolation() {
+    if (!session || session.status !== "in_progress" || isSubmitting || isPageReloading) return;
+    const now = Date.now();
+    if (now - lastViolationAt < 800) return;
+    lastViolationAt = now;
+
+    session.tabSwitches = Number(session.tabSwitches || 0) + 1;
+    saveSession();
+    renderTabWarningBanner();
+
+    if (session.tabSwitches > 2) {
+      pendingWarningCount = 0;
+      finalizeAndSubmitExam(false, "tab_switch");
+      return;
+    }
+
+    pendingWarningCount = session.tabSwitches;
   }
 
   // Event Handlers
@@ -452,6 +527,7 @@
       currentIndex: 0,
       questionOrder: buildTieredQuestionOrder(),
       answers: new Array(TOTAL_Q).fill(null),
+      tabSwitches: 0,
       examStartedAt: null,
       questionStartedAt: null,
       collectorUrl,
@@ -474,6 +550,7 @@
       session.questionOrder = buildTieredQuestionOrder();
     }
     session.answers = new Array(TOTAL_Q).fill(null);
+    session.tabSwitches = 0;
     session.examStartedAt = now;
     session.questionStartedAt = now;
     saveSession();
@@ -482,6 +559,27 @@
 
   nextBtn.addEventListener("click", () => {
     advanceQuestion();
+  });
+
+  if (ackTabWarningBtn) {
+    ackTabWarningBtn.addEventListener("click", () => {
+      tabWarningModal.classList.add("hidden");
+    });
+  }
+
+  window.addEventListener("beforeunload", () => {
+    isPageReloading = true;
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!session || session.status !== "in_progress") return;
+    if (document.hidden) {
+      handleTabViolation();
+    } else if (pendingWarningCount > 0 && pendingWarningCount <= 2) {
+      const count = pendingWarningCount;
+      pendingWarningCount = 0;
+      showTabWarningModal(count);
+    }
   });
 
   window.addEventListener("popstate", () => {
